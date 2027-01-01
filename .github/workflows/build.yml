@@ -1,0 +1,33 @@
+
+name: Build TrollInstallerX IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+
+      - name: Install ldid
+        run: |
+          brew install ldid
+
+      - name: Build IPA
+        run: |
+          sed -i '' '/open -R TrollInstallerX.ipa/d' build.sh
+          bash build.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TrollInstallerX-IPA
+          path: TrollInstallerX.ipa
+          if-no-files-found: error
